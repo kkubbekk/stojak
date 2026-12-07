@@ -1,8 +1,12 @@
 #pragma once
 #include "shared_data.hpp"
  
+
+//tylko send data bo nasze metodki glownie dzialaja na callbackach
 class band_communication
 {
+    protected:
+
     SharedNavigationData & shared_data_;
 
     public:
@@ -14,7 +18,10 @@ class band_communication
 
     virtual ~band_communication() = default;
 
-    virtual void  receive_data_to_shared_data() = 0;
+    virtual void send_to_band() = 0;
+
+
+
 
 
 };

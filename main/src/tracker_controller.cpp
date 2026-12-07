@@ -109,7 +109,6 @@ void TRACKER::stepper_motor_thread_loop()
 
             stand_state = stand_state_t::MOVING;
 
-            axis_y.move_by_delta(nav_data.latest_yolo_error_y);
           }
         
       }
@@ -132,7 +131,7 @@ void TRACKER::stepper_motor_thread_loop()
         stand_state = stand_state_t::IDLE;
         break;
       }
-      if (nav_data.gps_last_timestamp)
+      if (is_connection_timeout(nav_data.gps_last_timestamp))
       {
         stand_state = stand_state_t::ERROR;
       }

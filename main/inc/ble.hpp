@@ -44,7 +44,7 @@ class BLE : public NimBLEServerCallbacks, public NimBLECharacteristicCallbacks
 
         // dodac weryfikacje czy ulaczymy sie faktycznie z naszym stoajkiem a nie innym gownem
         connected = true;
-        pServer->updateConnParams(connInfo.getConnHandle(), 6, 12, 0, 100);
+        pServer->updateConnParams(connInfo.getConnHandle(), 6, 12, 0, 100); // to do przebadania
 
     }
     // telefon wlaczyl lub wylaczycl charakterystyka dodac jakas flage zeby skorzystac z notify

@@ -5,22 +5,28 @@ void IRAM_ATTR STEPPER_MOTOR::motor_isr_handler(void *arg)
 {
     timer_group_clr_intr_status_in_isr(TIMER_GROUP_0, TIMER_NUM_0);
 
-    step_state = !step_state;
-    gpio_set_level(MOTOR_STEP, step_state);
-
-    (dir_forward == true) ? total_steps++ : total_steps--;
-    // target_steps--;
-
-    if (is_motor_stopped || total_steps == target_steps)
+      if (is_motor_stopped || total_steps == target_steps)
     {
         is_motor_stopped = true;
 
         timer_set_alarm_value(TIMER_GROUP_0, TIMER_NUM_0, IDLE_CLOCK_ISR_SPEED); // wolne tykanie gdy nie jest potrzbny
+        return;
     }
     else
     {
         is_motor_stopped = false;
     }
+
+   
+
+    step_state = !step_state;
+    gpio_set_level(MOTOR_STEP, step_state);
+
+    if (step_state) { dir_forward ? total_steps++ : total_steps--; }
+
+    // target_steps--;
+
+  
     timer_group_enable_alarm_in_isr(TIMER_GROUP_0, TIMER_NUM_0);
 }
 bool STEPPER_MOTOR::is_stopped()
@@ -153,14 +159,14 @@ void STEPPER_MOTOR::move_to_angle(float angle_target)
 
     float p_out = std::abs(err_steps) * KP;
 
-    float current_speed = (dt_sec > 0.0001f && dt_sec < 0.5f) ? std::abs((total_steps - last_pd_time_us)/dt_sec) : 0.0f;
+    float current_speed = (dt_sec > 0.0001f && dt_sec < 0.5f) ? std::abs((total_steps - last_step_count_pd)/dt_sec) : 0.0f;
 
     float speed = p_out - KD * current_speed;
 
-    if (speed < 200)
-        speed = 200;
-    if (speed > 5000)
-        speed = 5000;
+    if (speed < 400)
+        speed = 400;
+    if (speed > 3000)
+        speed = 3000;
 
     target_steps = total_steps + err_steps;
 
@@ -172,7 +178,7 @@ void STEPPER_MOTOR::move_to_angle(float angle_target)
 
     last_pd_time_us = esp_timer_get_time();
 
-    is_motor_stopped = true;
+    is_motor_stopped = false;
 
     timer_set_counter_value(TIMER_GROUP_0, TIMER_NUM_0, 0);
     timer_set_alarm_value(TIMER_GROUP_0, TIMER_NUM_0, delay);
