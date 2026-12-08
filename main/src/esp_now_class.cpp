@@ -69,7 +69,7 @@ esp_err_t ESP_NOW::ESPNOW_LINK()
 
         void ESP_NOW::espnow_send_data(packet_t *buff)
         {
-            if (xSemaphoreTake(semhandle, pdMS_TO_TICKS(100)) != pdTRUE) {
+            if (xSemaphoreTakeg(semhandle, pdMS_TO_TICKS(100)) != pdTRUE) {
                  ESP_LOGW(TAG, "Semaphore timeout");
                  return;
                  }
