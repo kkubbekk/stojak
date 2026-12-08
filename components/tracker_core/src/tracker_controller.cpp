@@ -1,21 +1,14 @@
 #include "tracker_controller.hpp"
 #include "shared_data.hpp"
-#include "esp_timer.h"
-#include <math.h>
-#include "esp_log.h"
+
+#include <cmath>
+
 
 void TRACKER::home_initialization()
 {
 }
 
-void TRACKER::motor_thread_trampoline(void *arg)
-{
-  TRACKER *motor_thread = static_cast<TRACKER *>(arg);
 
-  motor_thread->stepper_motor_thread_loop();
-
-  return;
-}
 
 bool TRACKER::deadzone_x()
 {
@@ -34,12 +27,12 @@ bool TRACKER::deadzone_y()
   return false;
 }
 
-bool TRACKER::is_connection_timeout(uint32_t data_last_timestamp)
+bool TRACKER::is_connection_timeout(uint32_t data_last_timestamp,uint32_t data_now_timestamp)
 {
   bool err{false};
 
-  std::uint32_t curr_time = static_cast<uint32_t>(esp_timer_get_time() / 1000ULL);
-  if (curr_time - data_last_timestamp > 500ULL)
+  
+  if (data_now_timestamp - data_last_timestamp > 500ULL)
   {
     // ESP_LOGI(TRACKER_TAG, "Wyjebalo sie komunikacja");
     err = true;
@@ -56,32 +49,20 @@ float TRACKER::gps_angle()
 
   return atan2f(d_lon, d_lat) * 180.0f / M_PI;
 }
+ 
 
-void TRACKER::start_motor_rtos_thread()
+void TRACKER::update(std::uint32_t now_ms)
 {
-  xTaskCreatePinnedToCore(motor_thread_trampoline, "TASK MOTUR", MOTOR_TASK_STACK_SIZE, this, 5, &MOTOR_TASK_HANDLE, 0);
-}
-
-void TRACKER::stepper_motor_thread_loop()
-{
-
-  float human_angle = 0.0f;
-  float step_deg = 1.5f;
-  stand_state_t prev_state = stand_state;
-
-  int servo_count{};
-  for (;;)
-  {
     switch (stand_state)
     {
     case stand_state_t::WAIT_FOR_CALIB:
       if (nav_data.request_homing.exchange(false, std::memory_order_relaxed))
       {
-        nav_data.yolo_last_timestamp = esp_timer_get_time() / 1000ULL;
+        nav_data.yolo_last_timestamp = now_ms;
         axis_x.set_current_pos_as_azimuth(nav_data.base_azimuth);
         stand_state = stand_state_t::IDLE;
         is_homed = true;
-        ESP_LOGI(TRACKER_TAG, "WAIT FOR CALIB STATE");
+        
       }
       break;
 
@@ -91,9 +72,10 @@ void TRACKER::stepper_motor_thread_loop()
       {
         stand_state = stand_state_t::IDLE;
       }
+      break;
 
     case stand_state_t::IDLE:
-      if (!is_connection_timeout(nav_data.yolo_last_timestamp))
+      if (!is_connection_timeout(nav_data.yolo_last_timestamp,now_ms))
       {
         if (nav_data.yolo_target_lost)
         {
@@ -119,19 +101,19 @@ void TRACKER::stepper_motor_thread_loop()
       break;
 
     case stand_state_t::ERROR:
-      if (!is_connection_timeout(nav_data.yolo_last_timestamp) && is_homed &&is_connection_timeout(nav_data.gps_last_timestamp))
+      if (!is_connection_timeout(nav_data.yolo_last_timestamp,now_ms) && is_homed &&!is_connection_timeout(nav_data.gps_last_timestamp,now_ms))
       {
         stand_state = stand_state_t::IDLE;
       }
       break;
 
     case stand_state_t::LOST_VISSION:
-      if (!is_connection_timeout(nav_data.yolo_last_timestamp) && nav_data.yolo_target_lost == false)
+      if (!is_connection_timeout(nav_data.yolo_last_timestamp,now_ms) && nav_data.yolo_target_lost == false)
       {
         stand_state = stand_state_t::IDLE;
         break;
       }
-      if (is_connection_timeout(nav_data.gps_last_timestamp))
+      if (is_connection_timeout(nav_data.gps_last_timestamp,now_ms))
       {
         stand_state = stand_state_t::ERROR;
       }
@@ -149,7 +131,6 @@ void TRACKER::stepper_motor_thread_loop()
       break;
     }
 
-    vTaskDelay(pdMS_TO_TICKS(20));
 
-  }
+  
 }

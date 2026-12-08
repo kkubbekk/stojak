@@ -23,11 +23,16 @@ extern "C" void app_main(void)
 
     static TRACKER tracker(shared_data, motor_x, servo_y);
 
+    //   xTaskCreatePinnedToCore(tracker_trhea, "TASK MOTUR", MOTOR_TASK_STACK_SIZE, this, 5, &MOTOR_TASK_HANDLE, 0);
+
     ble_module.ble_init();
-    tracker.start_motor_rtos_thread();
+    
 
     for (;;)
     {
-        vTaskDelay(pdMS_TO_TICKS(1000));
+        std::uint32_t now_time_ms = static_cast<std::uint32_t>(esp_timer_get_time()/1000ULL);
+
+        tracker.update(now_time_ms);
+        vTaskDelay(pdMS_TO_TICKS(20));
     }
 }
