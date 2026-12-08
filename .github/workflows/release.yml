@@ -1,0 +1,2 @@
+container: espressif/idf:v5.1.2
+run: idf.py build
