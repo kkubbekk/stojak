@@ -47,7 +47,7 @@ TEST(tracker_test, HomingSetsAzimuthAndGoesIdle)
 
   mock_tracker.update(100);
 
-  EXPECT_EQ(mock_tracker.get_state(), stand_state_t::IDLE);
+  EXPECT_EQ(mock_tracker.get_state(), stand_state_t::TRACKING);
   EXPECT_FLOAT_EQ(x.azimuth_set, data.base_azimuth);
 }
 
@@ -148,7 +148,7 @@ TEST_F(TrackerTest, Boundary500msDoesNotTimeout)
 
   tracker.update(600); // 600 - 100 == 500 (limit to > 500)
 
-  EXPECT_EQ(tracker.get_state(), stand_state_t::IDLE);
+  EXPECT_EQ(tracker.get_state(), stand_state_t::TRACKING);
 }
 
 TEST_F(TrackerTest, MovesAxesWithNegativeErrors)
@@ -221,14 +221,14 @@ TEST_F(TrackerTest, MovingStaysMovingUntilAxisStops)
   data.latest_yolo_error_x = 8.0f;
   data.new_yolo_data = true;
   tracker.update(110);
-  EXPECT_EQ(tracker.get_state(), stand_state_t::MOVING);
+  EXPECT_EQ(tracker.get_state(), stand_state_t::TRACKING);
 
   tracker.update(130);
-  EXPECT_EQ(tracker.get_state(), stand_state_t::MOVING);
+  EXPECT_EQ(tracker.get_state(), stand_state_t::TRACKING);
 
   x.stopped = true;
   tracker.update(150);
-  EXPECT_EQ(tracker.get_state(), stand_state_t::IDLE);
+  EXPECT_EQ(tracker.get_state(), stand_state_t::TRACKING);
 }
 
 TEST_F(TrackerTest, TargetLostSwitchesToLostVisionAndTracksGps)
@@ -290,5 +290,5 @@ TEST_F(TrackerTest, LostVisionReturnsToIdleWhenTargetFoundAgain)
   data.yolo_target_lost = false;
   tracker.update(150);
 
-  EXPECT_EQ(tracker.get_state(), stand_state_t::IDLE);
+  EXPECT_EQ(tracker.get_state(), stand_state_t::TRACKING);
 }

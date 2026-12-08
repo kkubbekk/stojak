@@ -3,6 +3,7 @@
 
 void IRAM_ATTR STEPPER_MOTOR::motor_isr_handler(void *arg)
 {
+    portENTER_CRITICAL(&timer_mux);
     timer_group_clr_intr_status_in_isr(TIMER_GROUP_0, TIMER_NUM_0);
 
       if (is_motor_stopped || total_steps == target_steps)
@@ -25,7 +26,7 @@ void IRAM_ATTR STEPPER_MOTOR::motor_isr_handler(void *arg)
     if (step_state) { dir_forward ? total_steps++ : total_steps--; }
 
     // target_steps--;
-
+    portEXIT_CRITICAL(&timer_mux);
   
     timer_group_enable_alarm_in_isr(TIMER_GROUP_0, TIMER_NUM_0);
 }
@@ -167,7 +168,7 @@ void STEPPER_MOTOR::move_to_angle(float angle_target)
         speed = 400;
     if (speed > 3000)
         speed = 3000;
-
+    portENTER_CRITICAL(&timer_mux)
     target_steps = total_steps + err_steps;
 
     gpio_set_level(MOTOR_DIR, dir_forward);
@@ -179,10 +180,10 @@ void STEPPER_MOTOR::move_to_angle(float angle_target)
     last_pd_time_us = esp_timer_get_time();
 
     is_motor_stopped = false;
-
-    timer_set_counter_value(TIMER_GROUP_0, TIMER_NUM_0, 0);
+    
     timer_set_alarm_value(TIMER_GROUP_0, TIMER_NUM_0, delay);
     timer_set_alarm(TIMER_GROUP_0, TIMER_NUM_0, TIMER_ALARM_EN);
+    portEXIT_CRITICAL(&timer_mux);
 }
 
 void STEPPER_MOTOR::move_by_delta(float delta)

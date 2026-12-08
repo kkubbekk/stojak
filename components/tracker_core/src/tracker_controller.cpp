@@ -60,21 +60,15 @@ void TRACKER::update(std::uint32_t now_ms)
       {
         nav_data.yolo_last_timestamp = now_ms;
         axis_x.set_current_pos_as_azimuth(nav_data.base_azimuth);
-        stand_state = stand_state_t::IDLE;
+        stand_state = stand_state_t::TRACKING;
         is_homed = true;
         
       }
       break;
 
-    case stand_state_t::MOVING:
 
-      if (axis_x.is_stopped())
-      {
-        stand_state = stand_state_t::IDLE;
-      }
-      break;
 
-    case stand_state_t::IDLE:
+    case stand_state_t::TRACKING:
       if (!is_connection_timeout(nav_data.yolo_last_timestamp,now_ms))
       {
         if (nav_data.yolo_target_lost)
@@ -89,7 +83,7 @@ void TRACKER::update(std::uint32_t now_ms)
             if(deadzone_x()) axis_x.move_by_delta(nav_data.latest_yolo_error_x);
             if(deadzone_y()) axis_y.move_by_delta(nav_data.latest_yolo_error_y);
 
-            stand_state = stand_state_t::MOVING;
+            
 
           }
         
@@ -103,14 +97,14 @@ void TRACKER::update(std::uint32_t now_ms)
     case stand_state_t::ERROR:
       if (!is_connection_timeout(nav_data.yolo_last_timestamp,now_ms) && is_homed &&!is_connection_timeout(nav_data.gps_last_timestamp,now_ms))
       {
-        stand_state = stand_state_t::IDLE;
+        stand_state = stand_state_t::TRACKING;
       }
       break;
 
     case stand_state_t::LOST_VISSION:
       if (!is_connection_timeout(nav_data.yolo_last_timestamp,now_ms) && nav_data.yolo_target_lost == false)
       {
-        stand_state = stand_state_t::IDLE;
+        stand_state = stand_state_t::TRACKING;
         break;
       }
       if (is_connection_timeout(nav_data.gps_last_timestamp,now_ms))

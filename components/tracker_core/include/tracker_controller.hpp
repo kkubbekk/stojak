@@ -13,8 +13,7 @@
 enum class stand_state_t : std::uint8_t
 {
     WAIT_FOR_CALIB = 0, // czekamy na calib z yolo
-    IDLE,               // spimy poloczeni
-    MOVING,             // rucb
+    TRACKING,               // trackujemy
     LOST_VISSION,       // yolo stracilo wizje
     ERROR
 };
