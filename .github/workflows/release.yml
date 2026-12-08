@@ -19,6 +19,8 @@ jobs:
 
       - name: Build ESP32 firmware
         run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          rm -f dependencies.lock
           . /opt/esp/idf/export.sh
           idf.py build
 
