@@ -17,7 +17,7 @@ extern "C" void app_main(void)
 
     static STEPPER_MOTOR motor_x;
 
-    motor_x.motor_init(32, 50, 70);
+    motor_x.motor_init(16, 50, 70);
 
     static Servo servo_y;
 

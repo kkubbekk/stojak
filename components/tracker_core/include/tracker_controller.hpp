@@ -10,6 +10,9 @@
 #define DEADZONE_X 1
 #define DEADZONE_Y 0.7
 
+#define YOLO_ERROR_GAIN_Y 0.5
+#define YOLO_ERROR_GAIN_X 0.7
+
 enum class stand_state_t : std::uint8_t
 {
     WAIT_FOR_CALIB = 0, // czekamy na calib z yolo

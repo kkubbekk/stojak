@@ -73,7 +73,7 @@ class TMC
 
         if (calculate_crc(rx_frame_response.bytes, sizeof(rx_frame_response)) != rx_frame_response.crc)
         {
-            ESP_LOGE(TMC_TAG, "COS SIE ZJEBALO");
+            ESP_LOGE(TMC_TAG, "COS ZJEBALO");
             return 0;
         }
         return __builtin_bswap32(rx_frame_response.data);

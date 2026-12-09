@@ -20,6 +20,10 @@ class band_communication
 
     virtual void send_to_band() = 0;
 
+    
+
+    
+
 
 
 

@@ -60,7 +60,7 @@ def detect_person(frame, height, width):
         cv2.putText(frame, "LOST TARGET (0x80)", (20, 40),
                     cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 0, 255), 2)
 
-    return frame, found_person, angle_x*0.5, angle_y*0.3
+    return frame, found_person, angle_x, angle_y
 
 
 async def main():
