@@ -1,7 +1,7 @@
 # ESP32 Dual-Axis Camera Tracker
 
-Embedded C++17 firmware (ESP-IDF v5.1.2) for a dual-axis target-tracking camera stand.  
-Receives real-time YOLO bounding-box error offsets and GPS fallback coordinates over BLE (NimBLE), driving a stepper motor (X-axis via TMC2209) and a PWM servo (Y-axis).
+firmware for a dual-axis target-tracking camera stand.  
+Receives real-time YOLO bounding-box error offsets and GPS fallback coordinates over BLE, driving a stepper motor (X-axis via TMC2209) and a PWM servo (Y-axis).
 
 ## Architecture
 
