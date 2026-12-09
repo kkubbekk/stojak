@@ -7,11 +7,11 @@
 
 #define DEADZONE 1
 #define MOTOR_TASK_STACK_SIZE 4096
-#define DEADZONE_X 1
-#define DEADZONE_Y 0.7
+#define DEADZONE_X 1.5
+#define DEADZONE_Y 1
 
 #define YOLO_ERROR_GAIN_Y 0.5
-#define YOLO_ERROR_GAIN_X 0.7
+#define YOLO_ERROR_GAIN_X 0.4
 
 enum class stand_state_t : std::uint8_t
 {

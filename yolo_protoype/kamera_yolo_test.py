@@ -114,7 +114,7 @@ async def main():
                 cv2.imshow("AI Vision Tracker", frame)
                 if (cv2.waitKey(1) & 0xFF) == ord('q'):
                     break
-                await asyncio.sleep(0.02)    
+                await asyncio.sleep(0.0001)    
         finally:
             cap.release()
             cv2.destroyAllWindows()

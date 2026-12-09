@@ -33,6 +33,6 @@ extern "C" void app_main(void)
         std::uint32_t now_time_ms = static_cast<std::uint32_t>(esp_timer_get_time()/1000ULL);
 
         tracker.update(now_time_ms);
-        vTaskDelay(pdMS_TO_TICKS(20));
+        vTaskDelay(pdMS_TO_TICKS(10));
     }
 }

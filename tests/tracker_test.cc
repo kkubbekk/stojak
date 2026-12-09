@@ -104,8 +104,8 @@ TEST(tracker_test, axis_test)
   mock_tracker.update(10);
   mock_tracker.update(13);
 
-  EXPECT_FLOAT_EQ(x.last_delta, 123.1f);
-  EXPECT_FLOAT_EQ(y.last_delta, 10.0f);
+  EXPECT_FLOAT_EQ(x.last_delta, 123.1f*YOLO_ERROR_GAIN_X);
+  EXPECT_FLOAT_EQ(y.last_delta, 10.0f*YOLO_ERROR_GAIN_Y);
 }
 
 // ============================================================================
@@ -162,8 +162,8 @@ TEST_F(TrackerTest, MovesAxesWithNegativeErrors)
 
   EXPECT_EQ(x.move_by_delta_cnt, 1);
   EXPECT_EQ(y.move_by_delta_cnt, 1);
-  EXPECT_FLOAT_EQ(x.last_delta, -5.0f);
-  EXPECT_FLOAT_EQ(y.last_delta, -2.0f);
+  EXPECT_FLOAT_EQ(x.last_delta, -5.0f*YOLO_ERROR_GAIN_X);
+  EXPECT_FLOAT_EQ(y.last_delta, -2.0f*YOLO_ERROR_GAIN_Y);
 }
 
 TEST_F(TrackerTest, IgnoresErrorsInsideAndAtDeadzoneBoundary)
@@ -196,8 +196,8 @@ TEST_F(TrackerTest, IgnoresErrorsInsideAndAtDeadzoneBoundary)
 
   EXPECT_EQ(x.move_by_delta_cnt, 1);
   EXPECT_EQ(y.move_by_delta_cnt, 1);
-  EXPECT_FLOAT_EQ(x.last_delta, static_cast<float>(DEADZONE_X + 0.1f));
-  EXPECT_FLOAT_EQ(y.last_delta, static_cast<float>(DEADZONE_Y + 0.1f));
+  EXPECT_FLOAT_EQ(x.last_delta, static_cast<float>(YOLO_ERROR_GAIN_X * (DEADZONE_X + 0.1f)));
+  EXPECT_FLOAT_EQ(y.last_delta, static_cast<float>(YOLO_ERROR_GAIN_Y * (DEADZONE_Y + 0.1f)));
 }
 
 TEST_F(TrackerTest, ConsumesNewYoloDataOnlyOnce)
@@ -245,6 +245,7 @@ TEST_F(TrackerTest, TargetLostSwitchesToLostVisionAndTracksGps)
   EXPECT_EQ(tracker.get_state(), stand_state_t::LOST_VISSION);
 
   tracker.update(140); // oblicza kat GPS
+
   EXPECT_EQ(x.move_by_angle_cnt, 1);
   EXPECT_NEAR(x.last_angle, 0.0f, 0.1f);
 

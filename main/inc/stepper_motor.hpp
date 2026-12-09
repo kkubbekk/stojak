@@ -12,8 +12,8 @@
 #define MOTOR_ENABLE GPIO_NUM_19
 #define MOTOR_STEP GPIO_NUM_18
 #define MOTOR_DIR GPIO_NUM_5
-#define KP 10
-#define KD 0.4
+#define KP 30.0
+#define KD 0.1
 
 // mottor
 

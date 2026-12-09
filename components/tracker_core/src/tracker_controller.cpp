@@ -84,7 +84,7 @@ void TRACKER::update(std::uint32_t now_ms)
     break;
 
   case stand_state_t::ERROR:
-    if (!is_connection_timeout(nav_data.yolo_last_timestamp, now_ms) && is_homed && !is_connection_timeout(nav_data.gps_last_timestamp, now_ms))
+    if (!is_connection_timeout(nav_data.yolo_last_timestamp, now_ms) && is_homed )/*&& !is_connection_timeout(nav_data.gps_last_timestamp, now_ms)) */
     {
       stand_state = stand_state_t::TRACKING;
     }

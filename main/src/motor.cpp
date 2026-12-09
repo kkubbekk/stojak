@@ -3,33 +3,34 @@
 
 void IRAM_ATTR STEPPER_MOTOR::motor_isr_handler(void *arg)
 {
-    portENTER_CRITICAL_ISR(&timer_mux);
+    // portENTER_CRITICAL_ISR(&timer_mux);
     timer_group_clr_intr_status_in_isr(TIMER_GROUP_0, TIMER_NUM_0);
 
       if (is_motor_stopped || total_steps == target_steps)
     {
         is_motor_stopped = true;
 
-        timer_set_alarm_value(TIMER_GROUP_0, TIMER_NUM_0, IDLE_CLOCK_ISR_SPEED); // wolne tykanie gdy nie jest potrzbny
+      
         timer_group_enable_alarm_in_isr(TIMER_GROUP_0,TIMER_NUM_0);
-        portEXIT_CRITICAL_ISR(&timer_mux);
+        // portEXIT_CRITICAL_ISR(&timer_mux);
+        // timer_set_alarm_value(TIMER_GROUP_0, TIMER_NUM_0, IDLE_CLOCK_ISR_SPEED); // wolne tykanie gdy nie jest potrzbny
         return;
     }
     else
     {   
-        portENTER_CRITICAL_ISR(&timer_mux);
+       
         is_motor_stopped = false;
     }
 
    
-
+    // portENTER_CRITICAL_ISR(&timer_mux);
     step_state = !step_state;
     gpio_set_level(MOTOR_STEP, step_state);
 
     if (step_state) { dir_forward ? total_steps++ : total_steps--; }
 
     // target_steps--;
-    portEXIT_CRITICAL_ISR(&timer_mux);
+    // portEXIT_CRITICAL_ISR(&timer_mux);
   
     timer_group_enable_alarm_in_isr(TIMER_GROUP_0, TIMER_NUM_0);
 }
@@ -167,10 +168,10 @@ void STEPPER_MOTOR::move_to_angle(float angle_target)
 
     float speed = p_out - KD * current_speed;
 
-    if (speed < 400)
-        speed = 400;
+    if (speed < 60)
+        speed = 60;
     if (speed > 3000)
-        speed = 3000;
+        speed = 1800;
     portENTER_CRITICAL(&timer_mux);
 
     target_steps = total_steps + err_steps;
