@@ -12,8 +12,8 @@
 #define MOTOR_ENABLE GPIO_NUM_19
 #define MOTOR_STEP GPIO_NUM_18
 #define MOTOR_DIR GPIO_NUM_5
-#define KP 30.0
-#define KD 0.1
+#define KP 25.0
+#define KD 0.05
 
 // mottor
 
@@ -45,7 +45,7 @@ class STEPPER_MOTOR : public Iaxis
     volatile bool step_state;
     volatile int32_t last_step_count_pd{};
     int64_t last_pd_time_us{};
-    
+
 
 
     uint16_t microsteps{16};
@@ -75,6 +75,9 @@ public:
     void motor_init(std::uint16_t microsteps, std::uint16_t hold_current, std::uint16_t irun_current, std::uint8_t stallguar_act_point = 100);
 
     void start_motor();
+
+    
+    virtual float get_axis_angle() override;
 
     STEPPER_MOTOR()
     {

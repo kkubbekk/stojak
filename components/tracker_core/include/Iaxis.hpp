@@ -13,5 +13,6 @@ public:
 
     virtual void set_current_pos_as_azimuth(float azimuth_deg) {};
 
+    virtual float get_axis_angle() =0;
 
 };

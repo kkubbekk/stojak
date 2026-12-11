@@ -4,14 +4,16 @@
 #include "Iaxis.hpp"
 #include "gps.hpp"
 #include "shared_data.hpp"
+#include "angle_history.hpp"
 
 #define DEADZONE 1
 #define MOTOR_TASK_STACK_SIZE 4096
-#define DEADZONE_X 1.5
+#define DEADZONE_X 1.2
 #define DEADZONE_Y 1
 
 #define YOLO_ERROR_GAIN_Y 0.5
 #define YOLO_ERROR_GAIN_X 0.4
+
 
 enum class stand_state_t : std::uint8_t
 {
@@ -30,7 +32,7 @@ class TRACKER
     float latitude{};
     float longitude{};
     bool is_homed{false};
-
+    HISTORY history;
     float azimuth{}; // azymuth z yolo
 
     Iaxis &axis_x;

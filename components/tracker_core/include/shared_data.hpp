@@ -18,7 +18,7 @@ struct SharedNavigationData {
     std::atomic<bool>  yolo_target_lost{true};
     std::atomic<std::uint32_t> yolo_last_timestamp{0};
     std::atomic<std::uint32_t> gps_last_timestamp{0};
-     
+    std::atomic<std::uint32_t> yolo_proc_time{0};
 
     
     std::atomic<bool> is_homed{false};          

@@ -2,6 +2,7 @@
 #include "shared_data.hpp"
 
 #include <cmath>
+#include <cstdio>
 
 void TRACKER::home_initialization()
 {
@@ -48,6 +49,7 @@ float TRACKER::gps_angle()
 
 void TRACKER::update(std::uint32_t now_ms)
 {
+  history.push(now_ms,axis_x.get_axis_angle());
   switch (stand_state)
   {
   case stand_state_t::WAIT_FOR_CALIB:
@@ -55,6 +57,7 @@ void TRACKER::update(std::uint32_t now_ms)
     {
       nav_data.yolo_last_timestamp = now_ms;
       axis_x.set_current_pos_as_azimuth(nav_data.base_azimuth);
+      history.clear();
       stand_state = stand_state_t::TRACKING;
       is_homed = true;
     }
@@ -71,8 +74,23 @@ void TRACKER::update(std::uint32_t now_ms)
 
       if (nav_data.new_yolo_data.exchange(false))
       {
+        std::uint32_t delay_ms = nav_data.yolo_proc_time + CONST_LINK_DELAY_MS;
+        std::uint32_t last_ts = nav_data.yolo_last_timestamp;
+        std::uint32_t target_ts = (last_ts > delay_ms) ? (last_ts - delay_ms) : 0;
+        float hist_angle = history.get_angle_at(target_ts);
+        float err_x = nav_data.latest_yolo_error_x;
+        float target_angle = err_x + hist_angle;
+
+        // std::printf("YOLO t=%lu curr=%.2f hist=%.2f err=%.2f tgt=%.2f proc=%lu\n",
+        //             static_cast<unsigned long>(now_ms),
+        //             axis_x.get_axis_angle(),
+        //             hist_angle,
+        //             err_x,
+        //             target_angle,
+        //             static_cast<unsigned long>(nav_data.yolo_proc_time.load()));
+
         if (deadzone_x())
-          axis_x.move_by_delta(YOLO_ERROR_GAIN_X * nav_data.latest_yolo_error_x);
+          axis_x.move_to_angle(target_angle);
         if (deadzone_y())
           axis_y.move_by_delta(YOLO_ERROR_GAIN_Y * nav_data.latest_yolo_error_y);
       }

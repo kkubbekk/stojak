@@ -3,6 +3,7 @@ from ultralytics import YOLO
 import asyncio
 import struct
 from bleak import BleakScanner, BleakClient
+from time import perf_counter
 
 # Load YOLOv8 model
 model = YOLO("yolov8n.pt")
@@ -28,7 +29,7 @@ def detect_person(frame, height, width):
     angle_x = 0.0
     angle_y = 0.0
 
-    
+
     cx_screen, cy_screen = width // 2, height // 2
     cv2.drawMarker(frame, (cx_screen, cy_screen), (0, 255, 255), cv2.MARKER_CROSS, 20, 2)
 
@@ -45,7 +46,7 @@ def detect_person(frame, height, width):
                 center_y = y1 + 0.3 * (y2 - y1)
 
 
-                angle_x = ((center_x - (width / 2.0)) / width) * 75.0
+                angle_x = ((center_x - (width / 2.0)) / width) * 57.0
                 angle_y = ((center_y - (height / 2.0)) / height) * 46.0
 
                 cv2.rectangle(frame, (x1, y1), (x2, y2), (0, 255, 0), 2)
@@ -64,7 +65,7 @@ def detect_person(frame, height, width):
 
 
 async def main():
-   
+
     cap = cv2.VideoCapture("/dev/v4l/by-id/usb-Sonix_Technology_Co.__Ltd._USB_2.0_Camera_SN0001-video-index0")
     if not cap.isOpened():
         cap = cv2.VideoCapture(0)
@@ -87,12 +88,12 @@ async def main():
         cap.release()
         return
 
-    
+
     async with BleakClient(addr) as client:
         print("Polaczono z ESP32! Wysylam kalibracje")
         calib_pkt = struct.pack('<fff?', 50.0600, 19.9400, 45.0, True)
         await client.write_gatt_char(HOMEGPS_UUID, calib_pkt)
-     
+
 
         try:
             while True:
@@ -100,21 +101,23 @@ async def main():
                 if not ret:
                     break
 
+                start = perf_counter()
                 frame, found_person, angle_x, angle_y = detect_person(frame, height, width)
+                proc_ms = min(255, max(0, int(round((perf_counter() - start) * 1000.0))))
 
                 if found_person:
-                    flags = 0x00 
-                    pkt = struct.pack('<ffB', angle_x, angle_y, flags)
+                    flags = 0x00
+                    pkt = struct.pack('<ffBB', angle_x, angle_y, flags, proc_ms)
                 else:
-                    flags = 0x80  
-                    pkt = struct.pack('<ffB', 0.0, 0.0, flags)
+                    flags = 0x80
+                    pkt = struct.pack('<ffBB', 0.0, 0.0, flags, proc_ms)
 
                 await client.write_gatt_char(YOLO_UUID, pkt, response=False)
-
+                print(f"yolo proc: {proc_ms} ms")
                 cv2.imshow("AI Vision Tracker", frame)
                 if (cv2.waitKey(1) & 0xFF) == ord('q'):
                     break
-                await asyncio.sleep(0.0001)    
+                await asyncio.sleep(0.0001)
         finally:
             cap.release()
             cv2.destroyAllWindows()

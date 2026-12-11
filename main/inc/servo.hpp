@@ -47,4 +47,8 @@ public:
     {
         return true;
     }
+    virtual float get_axis_angle()
+    {
+        return  servo_angle;
+    }
 };
