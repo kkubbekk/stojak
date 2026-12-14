@@ -3,7 +3,7 @@
 #include <cstdint>
 #include <cstddef>
 
-constexpr uint32_t CONST_LINK_DELAY_MS = 15;
+constexpr uint32_t CONST_LINK_DELAY_MS = 60;
 
 typedef struct
 {

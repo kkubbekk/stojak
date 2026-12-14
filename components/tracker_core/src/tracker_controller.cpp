@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstdio>
 
+
 void TRACKER::home_initialization()
 {
 }
@@ -41,8 +42,8 @@ bool TRACKER::is_connection_timeout(uint32_t data_last_timestamp, uint32_t data_
 
 float TRACKER::gps_angle()
 {
-  float d_lat = nav_data.target_gps_lat - nav_data.base_lat;
-  float d_lon = (nav_data.target_gps_lon - nav_data.base_lon) * cosf(nav_data.base_lat * M_PI / 180.0f);
+  float d_lat = static_cast<float>(nav_data.target_gps_lat- nav_data.base_lat);
+  float d_lon = static_cast<float>((nav_data.target_gps_lon - nav_data.base_lon) * cosf(nav_data.base_lat*1e-7f * M_PI / 180.0f));
 
   return atan2f(d_lon, d_lat) * 180.0f / M_PI;
 }
@@ -79,7 +80,7 @@ void TRACKER::update(std::uint32_t now_ms)
         std::uint32_t target_ts = (last_ts > delay_ms) ? (last_ts - delay_ms) : 0;
         float hist_angle = history.get_angle_at(target_ts);
         float err_x = nav_data.latest_yolo_error_x;
-        float target_angle = err_x + hist_angle;
+        float target_angle = err_x*ERR_X_TEST + hist_angle;
 
         // std::printf("YOLO t=%lu curr=%.2f hist=%.2f err=%.2f tgt=%.2f proc=%lu\n",
         //             static_cast<unsigned long>(now_ms),

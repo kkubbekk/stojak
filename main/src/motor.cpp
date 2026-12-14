@@ -138,18 +138,10 @@ void STEPPER_MOTOR::move_to_angle(float angle_target)
     // moze warto na ms
 
 
-    float curr_angle = get_normalized_angle();
+    
 
-    float err_angle = angle_target - curr_angle;
+    float err_angle = std::remainderf(angle_target -get_current_angle(),360.0f);
 
-    if (err_angle > 180.0f)
-    {
-        err_angle -= 360.0f;
-    }
-    if (err_angle < -180.0f)
-    {
-        err_angle += 360.0f;
-    }
 
     float steps_per_deg = (STEPS_PER_REVOLUTION * microsteps) / 360.0f;
     int32_t err_steps = static_cast<int32_t>(roundf(err_angle * steps_per_deg));
@@ -193,7 +185,7 @@ void STEPPER_MOTOR::move_to_angle(float angle_target)
 }
 float STEPPER_MOTOR::get_axis_angle()
 {
-    return fmodf(get_current_angle(),360.0f); 
+    return get_current_angle();
 }
 
 

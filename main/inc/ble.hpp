@@ -5,7 +5,7 @@
 #include "esp_timer.h"
 #include "gps.hpp"
 #include "shared_data.hpp"
-
+#include <cmath>
 // UUID
 constexpr uint16_t BLE_SERVICE_UUID = 0x4A00;
 constexpr uint16_t BLE_CHAR_NOTIFY_UUID = 0x4A01;
@@ -102,8 +102,10 @@ class BLE : public NimBLEServerCallbacks, public NimBLECharacteristicCallbacks
                 gps_struct_t gps_pkt{};
                 std::memcpy(&gps_pkt, rx_data.data(), sizeof(gps_struct_t));
 
-                nav_data.base_lat.store(gps_pkt.latitude, std::memory_order_relaxed);
-                nav_data.base_lon.store(gps_pkt.longitude, std::memory_order_relaxed);
+                nav_data.base_lat.store(std::lroundf(gps_pkt.latitude*1e7f),
+                                         std::memory_order_relaxed);
+                nav_data.base_lon.store(std::lroundf(gps_pkt.longitude*1e7f), 
+                                         std::memory_order_relaxed);
                 nav_data.base_azimuth.store(gps_pkt.azimuth, std::memory_order_relaxed);
                 if (gps_pkt.homing)
                 {

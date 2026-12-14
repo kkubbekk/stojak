@@ -13,6 +13,7 @@
 
 #define YOLO_ERROR_GAIN_Y 0.5
 #define YOLO_ERROR_GAIN_X 0.4
+#define ERR_X_TEST 0.6
 
 
 enum class stand_state_t : std::uint8_t
