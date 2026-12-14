@@ -1,0 +1,79 @@
+name: Build iOS IPA
+
+on:
+  push:
+    branches:
+      - ios-app
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-ipa:
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Cache exported Core ML models
+        id: cache-coreml
+        uses: actions/cache@v4
+        with:
+          path: ios/StojakTracker/Resources
+          key: coreml-models-v1-${{ hashFiles('ios/Tools/export_models.py') }}
+
+      - name: Export YOLO11 Core ML models
+        if: steps.cache-coreml.outputs.cache-hit != 'true'
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "numpy>=1.26,<=2.3.5" "torch>=2.5,<2.8" "torchvision<0.23" "coremltools>=9.0" "ultralytics"
+          python ios/Tools/export_models.py ios/StojakTracker/Resources
+          ls -lh ios/StojakTracker/Resources
+
+      - name: Build unsigned iOS app (Release)
+        run: |
+          xcodebuild -version
+          xcodebuild \
+            -project ios/StojakTracker.xcodeproj \
+            -scheme StojakTracker \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath ios/build \
+            CODE_SIGN_STYLE=Manual \
+            DEVELOPMENT_TEAM="" \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p dist/Payload
+          cp -R ios/build/Build/Products/Release-iphoneos/StojakTracker.app dist/Payload/
+          ls -la dist/Payload/StojakTracker.app
+          cd dist
+          ditto -c -k --sequesterRsrc --keepParent Payload StojakTracker.ipa
+          ls -lh StojakTracker.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: StojakTracker-ipa
+          path: dist/StojakTracker.ipa
+
+      - name: Publish rolling iOS pre-release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ios-latest
+          name: "StojakTracker iOS (Unsigned IPA)"
+          prerelease: true
+          target_commitish: ${{ github.sha }}
+          files: dist/StojakTracker.ipa
