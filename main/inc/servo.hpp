@@ -42,6 +42,10 @@ public:
 
         // ESP_LOGI(servo_tag,"obrot  o delta %f.2:",delta_angle);
     }
+       virtual void set_velocity(float speed) override
+       {
+        return;
+       }
 
     virtual bool is_stopped() override
     {

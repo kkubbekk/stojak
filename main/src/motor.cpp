@@ -6,12 +6,11 @@ void IRAM_ATTR STEPPER_MOTOR::motor_isr_handler(void *arg)
     // portENTER_CRITICAL_ISR(&timer_mux);
     timer_group_clr_intr_status_in_isr(TIMER_GROUP_0, TIMER_NUM_0);
 
-      if (is_motor_stopped || total_steps == target_steps)
+    if (is_motor_stopped || total_steps == target_steps)
     {
         is_motor_stopped = true;
 
-
-        timer_group_enable_alarm_in_isr(TIMER_GROUP_0,TIMER_NUM_0);
+        timer_group_enable_alarm_in_isr(TIMER_GROUP_0, TIMER_NUM_0);
         // portEXIT_CRITICAL_ISR(&timer_mux);
         // timer_set_alarm_value(TIMER_GROUP_0, TIMER_NUM_0, IDLE_CLOCK_ISR_SPEED); // wolne tykanie gdy nie jest potrzbny
         return;
@@ -22,12 +21,14 @@ void IRAM_ATTR STEPPER_MOTOR::motor_isr_handler(void *arg)
         is_motor_stopped = false;
     }
 
-
     // portENTER_CRITICAL_ISR(&timer_mux);
     step_state = !step_state;
     gpio_set_level(MOTOR_STEP, step_state);
 
-    if (step_state) { dir_forward ? total_steps++ : total_steps--; }
+    if (step_state)
+    {
+        dir_forward ? total_steps++ : total_steps--;
+    }
 
     // target_steps--;
     // portEXIT_CRITICAL_ISR(&timer_mux);
@@ -131,63 +132,89 @@ float STEPPER_MOTOR::get_normalized_angle()
 
 void STEPPER_MOTOR::move_to_angle(float angle_target)
 {
-    int64_t now_time_us = esp_timer_get_time();
+    // int64_t now_time_us = esp_timer_get_time();
 
-    float dt_sec = (now_time_us - last_pd_time_us) / 1000000.0f;
+    // float dt_sec = (now_time_us - last_pd_time_us) / 1000000.0f;
 
-    // moze warto na ms
+    // // moze warto na ms
 
+    // float err_angle = std::remainderf(angle_target - get_current_angle(), 360.0f);
 
-    
+    // float steps_per_deg = (STEPS_PER_REVOLUTION * microsteps) / 360.0f;
+    // int32_t err_steps = static_cast<int32_t>(roundf(err_angle * steps_per_deg));
 
-    float err_angle = std::remainderf(angle_target -get_current_angle(),360.0f);
+    // if (err_steps == 0)
+    // {
 
+    //     return;
+    // }
 
-    float steps_per_deg = (STEPS_PER_REVOLUTION * microsteps) / 360.0f;
-    int32_t err_steps = static_cast<int32_t>(roundf(err_angle * steps_per_deg));
+    // dir_forward = (err_steps < 0) ? false : true;
 
-    if(err_steps == 0 )
-    {
+    // float p_out = std::abs(err_steps) * KP;
 
-        return;
-    }
+    // float current_speed = (dt_sec > 0.0001f && dt_sec < 0.5f) ? std::abs((total_steps - last_step_count_pd) / dt_sec) : 0.0f;
 
-    dir_forward = (err_steps < 0) ? false : true;
+    // float speed = p_out - KD * current_speed;
 
-    float p_out = std::abs(err_steps) * KP;
+    // if (speed < 20)
+    //     speed = 20;
+    // if (speed > 1800)
+    //     speed = 1800;
 
-    float current_speed = (dt_sec > 0.0001f && dt_sec < 0.5f) ? std::abs((total_steps - last_step_count_pd)/dt_sec) : 0.0f;
+    // portENTER_CRITICAL(&timer_mux);
 
-    float speed = p_out - KD * current_speed;
+    // target_steps = total_steps + err_steps;
 
-    if (speed < 20)
-        speed = 20;
-    if (speed > 1800)
-        speed = 1800;
+    // gpio_set_level(MOTOR_DIR, dir_forward);
 
-    portENTER_CRITICAL(&timer_mux);
+    // uint32_t delay = static_cast<uint32_t>(ft / (2.0f * speed)); // teraz faktycznie delay jest git bo dwa przerwania to jeden krok u mnie
 
-    target_steps = total_steps + err_steps;
+    // last_step_count_pd = total_steps;
 
-    gpio_set_level(MOTOR_DIR, dir_forward);
+    // last_pd_time_us = esp_timer_get_time();
 
-    uint32_t delay = static_cast<uint32_t>(ft /(2.0f * speed)); //teraz faktycznie delay jest git bo dwa przerwania to jeden krok u mnie
+    // is_motor_stopped = false;
 
-    last_step_count_pd = total_steps;
-
-    last_pd_time_us = esp_timer_get_time();
-
-    is_motor_stopped = false;
-
-    timer_set_alarm_value(TIMER_GROUP_0, TIMER_NUM_0, delay);
-    timer_set_alarm(TIMER_GROUP_0, TIMER_NUM_0, TIMER_ALARM_EN);
-    portEXIT_CRITICAL(&timer_mux);
+    // timer_set_alarm_value(TIMER_GROUP_0, TIMER_NUM_0, delay);
+    // timer_set_alarm(TIMER_GROUP_0, TIMER_NUM_0, TIMER_ALARM_EN);
+    // portEXIT_CRITICAL(&timer_mux);
 }
 float STEPPER_MOTOR::get_axis_angle()
 {
     return get_current_angle();
 }
+void STEPPER_MOTOR::set_velocity(float speed)
+{
+    int32_t speed_steps = static_cast<int32_t>(speed * (STEPS_PER_REVOLUTION * microsteps) / 360.0f);
+    
+    if(speed_steps > 600.0f) speed_steps = 600.0f;
+     if(speed_steps < -600.0f) speed_steps = -600.0f;
 
+    if (std::abs(speed_steps) < 35.0f)
+    {
+        is_motor_stopped = true;
+        return;
+    }
+    
+
+    portENTER_CRITICAL(&timer_mux);
+   
+
+    dir_forward = (speed_steps >= 0) ? true : false;
+
+    gpio_set_level(MOTOR_DIR, dir_forward);
+
+    target_steps = total_steps + speed_steps * 0.03f; 
+    uint32_t delay = static_cast<uint32_t>(ft / (2.0f * std::abs(speed_steps)));
+     is_motor_stopped = false;
+
+    timer_set_alarm_value(TIMER_GROUP_0, TIMER_NUM_0, delay);
+    timer_set_alarm(TIMER_GROUP_0, TIMER_NUM_0, TIMER_ALARM_EN);
+    portEXIT_CRITICAL(&timer_mux);
+
+    
+}
 
 void STEPPER_MOTOR::move_by_delta(float delta)
 {

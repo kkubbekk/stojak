@@ -3,11 +3,11 @@
 #include <cstdint>
 #include <cstddef>
 
-constexpr uint32_t CONST_LINK_DELAY_MS = 60;
+constexpr uint32_t CONST_LINK_DELAY_MS = 0;
 
 typedef struct
 {
-  uint32_t time;
+  uint32_t time; 
   float angle;
 } history_t;
 

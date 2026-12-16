@@ -1,5 +1,6 @@
 set(CORE_SRCS
     "src/tracker_controller.cpp"
+    "src/regulator.cpp"
  
 )
 if(ESP_PLATFORM)

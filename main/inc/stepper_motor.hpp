@@ -12,8 +12,8 @@
 #define MOTOR_ENABLE GPIO_NUM_19
 #define MOTOR_STEP GPIO_NUM_18
 #define MOTOR_DIR GPIO_NUM_5
-#define KP 25.0
-#define KD 0.05
+// #define KP 25.0
+// #define KD 0.05
 
 // mottor
 
@@ -76,8 +76,11 @@ public:
 
     void start_motor();
 
+    void set_velocity(float speed) override;
     
     virtual float get_axis_angle() override;
+
+    
 
     STEPPER_MOTOR()
     {

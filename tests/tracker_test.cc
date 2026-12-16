@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
 #include "Iaxis.hpp"
 #include "tracker_controller.hpp"
-
+#include "TargetEstimator.hpp"
 class mock_axis : public Iaxis
 {
 public:
@@ -32,6 +32,10 @@ public:
   void set_current_pos_as_azimuth(float azimuth_deg) override
   {
     azimuth_set = azimuth_deg;
+  }
+  float get_axis_angle() override
+  {
+    return 0.0f;
   }
 };
 
@@ -292,4 +296,20 @@ TEST_F(TrackerTest, LostVisionReturnsToIdleWhenTargetFoundAgain)
   tracker.update(150);
 
   EXPECT_EQ(tracker.get_state(), stand_state_t::TRACKING);
+}
+TEST(TrackerTest, estimator_test)
+{
+    TargetEstimator stary;
+
+    float angle, speed;
+
+    stary.estimate_speed_and_angle(0, 100, &angle, &speed);
+
+    EXPECT_FLOAT_EQ(angle, 100.0f);
+    EXPECT_FLOAT_EQ(speed, 0.0f);
+
+    stary.estimate_speed_and_angle(100, 1150, &angle, &speed);
+
+    EXPECT_FLOAT_EQ(angle, 1150.0f);
+    EXPECT_FLOAT_EQ(speed, 10500.0f);
 }
